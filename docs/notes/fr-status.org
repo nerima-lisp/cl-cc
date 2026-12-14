@@ -1,0 +1,42 @@
+#+TITLE: CL-CC Implementation Roadmap
+* Status vocabulary
+- ✅ Verified implementation: the referenced implementation and supporting evidence exist in this checkout.
+- 🔶 Partial implementation: some implementation evidence exists in this checkout, but completion is not established.
+- ❓ Unverified: the claim has not been confirmed in this checkout, or relies only on external evidence.
+- ⬜ Not started: the entry is a design or deferred item with no implementation evidence.
+
+This index intentionally contains no FR totals, test totals, performance values, or dates. Those values drift independently and must not be duplicated here.
+
+* ANSI CL Compliance
+- [[file:ansi-cl-lang.org][ansi-cl-lang.org]] - Language core - ✅ local evidence recorded per FR
+- [[file:ansi-cl-stdlib.org][ansi-cl-stdlib.org]] - Standard library - ❓ several entries rely on external or unverified evidence
+
+* Type System
+- [[file:type-core.org][type-core.org]] - Core type system - ❓ external evidence only
+- [[file:type-advanced.org][type-advanced.org]] - Advanced type system - ❓ external evidence only
+
+* Runtime
+- [[file:runtime-core.org][runtime-core.org]] - Runtime core and data structures - ❓ unverified design backlog
+- [[file:runtime-subsystem.org][runtime-subsystem.org]] - Runtime subsystems - ❓ unverified design backlog
+- [[file:runtime-stdlib-1.org][runtime-stdlib-1.org]] - Runtime standard library 1 - ❓ unverified design backlog
+- [[file:runtime-stdlib-2.org][runtime-stdlib-2.org]] - Runtime standard library 2 - ❓ unverified design backlog
+- [[file:runtime-stdlib-3.org][runtime-stdlib-3.org]] - Runtime standard library 3 - ❓ unverified design backlog
+
+* Memory and WebAssembly
+- [[file:memory-gc.org][memory-gc.org]] - Memory management and GC - ❓ unverified claims
+- [[file:wasm.org][wasm.org]] - WebAssembly backend - ⬜ planned/specification notes
+
+* Other roadmaps
+The remaining roadmap notes are indexed by filename when their detailed status has not been audited in this stream. They are not promoted to verified here.
+
+- [[file:optimize-passes.org][optimize-passes.org]]
+- [[file:optimize-backend.org][optimize-backend.org]]
+- [[file:native-codegen.org][native-codegen.org]]
+- [[file:native-advanced.org][native-advanced.org]]
+- [[file:tooling-compiler.org][tooling-compiler.org]]
+- [[file:tooling-debug.org][tooling-debug.org]]
+- [[file:tooling-advanced-1.org][tooling-advanced-1.org]]
+- [[file:tooling-advanced-2.org][tooling-advanced-2.org]]
+- [[file:tooling-advanced-3.org][tooling-advanced-3.org]]
+
+Status is expressed with the vocabulary above in each roadmap document.

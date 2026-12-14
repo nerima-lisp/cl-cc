@@ -23,7 +23,7 @@ needed.
 
 The file tests below deliberately touch the real filesystem: exercising OPEN,
 LOAD, DIRECTORY and friends against real files is the whole point of a native
-I/O conformance suite, and TEST_STANDARD.md allows real FS access for exactly
+I/O conformance suite, and TEST_STANDARD.org allows real FS access for exactly
 this case. What it does not allow is a fixed shared path. These tests used to
 write to hard-coded /tmp/cl-cc-*.txt names, so a developer running the suite
 directly and the `nix build` user running it afterwards collided on files

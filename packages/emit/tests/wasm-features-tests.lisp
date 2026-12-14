@@ -1,7 +1,7 @@
 ;;;; wasm-features-tests.lisp — Feature flag and opcode validation tests
 ;;;;
 ;;;; Tests that all wasm feature flags, opcode constants, and
-;;;; WAT helpers from docs/notes/wasm.md are properly defined.
+;;;; WAT helpers from docs/notes/wasm.org are properly defined.
 ;;;; Uses cl-cc/testing framework. assert-true takes exactly 1 argument.
 
 (in-package :cl-cc/test)
@@ -98,14 +98,14 @@
 ;; ── FR coverage check ──
 (it-sequential "wasm-test-doc-fr-count"
   (let* ((repo-root (asdf:system-relative-pathname :cl-cc ""))
-         (wasm-md (merge-pathnames "docs/notes/wasm.md" repo-root)))
+         (wasm-md (merge-pathnames "docs/notes/wasm.org" repo-root)))
     (when (probe-file wasm-md)
       (with-open-file (f wasm-md :direction :input)
         (let ((count 0))
           (loop for line = (read-line f nil nil)
                 while line
-                  when (and (>= (length line) 8)
-                            (string= (subseq line 0 8) "#### FR-"))
+                  when (and (>= (length line) 7)
+                            (string= (subseq line 0 7) "*** FR-"))
                   do (incf count))
           (expect count :to-equal 130))))))
 
@@ -145,7 +145,7 @@
 ;; ── All 130 FRs covered in wasm-features.lisp ──
 (it-sequential "wasm-test-all-doc-frs-in-features"
   (let* ((repo-root (asdf:system-relative-pathname :cl-cc ""))
-         (wasm-md (merge-pathnames "docs/notes/wasm.md" repo-root))
+         (wasm-md (merge-pathnames "docs/notes/wasm.org" repo-root))
          (features-file (merge-pathnames "packages/codegen/src/wasm-features.lisp" repo-root)))
     (when (and (probe-file wasm-md) (probe-file features-file))
       (let ((fr-ids nil))
@@ -153,9 +153,9 @@
           (setf fr-ids
                 (loop for line = (read-line f nil nil)
                       while line
-                  when (and (>= (length line) 8)
-                            (string= (subseq line 0 8) "#### FR-"))
-                        collect (let* ((rest (subseq line 8))
+                  when (and (>= (length line) 7)
+                            (string= (subseq line 0 7) "*** FR-"))
+                        collect (let* ((rest (subseq line 7))
                                        (id-end (or (position-if-not #'digit-char-p rest)
                                                    (length rest))))
                                   (parse-integer rest :end id-end)))))

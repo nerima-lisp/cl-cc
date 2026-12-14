@@ -35,7 +35,7 @@ jobs:
           cachix-cache: ${{ vars.CACHIX_CACHE }}
           cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      # `packages.docs` runs `mkdocs build --strict`, so a broken link or a page
+      # `packages.docs` runs `orgsite build`, so a broken link or a page
       # missing from the nav fails here. `cp -rL` dereferences the store
       # symlink, and the chmod makes the copy writable for the upload action.
       - name: Build documentation

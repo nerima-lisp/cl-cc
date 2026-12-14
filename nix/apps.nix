@@ -286,7 +286,7 @@ let
       loadAsdSystems = [ ":cl-cc" ];
     };
 
-    # Singular `bench`, per PERFORMANCE_STANDARD.md. Diagnostic only: there is
+    # Singular `bench`, per PERFORMANCE_STANDARD.org. Diagnostic only: there is
     # deliberately no `checks.bench`, because `nix flake check` would then run
     # benchmarks on every pull request and a shared GitHub runner's wall-clock
     # variance would turn an unchanged commit red on re-run.

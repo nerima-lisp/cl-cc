@@ -1,6 +1,6 @@
 ;;;; vm-public-api-lint-tests.lisp — the ::-into-cl-cc/vm ratchet
 ;;;;
-;;;; §5-2 of docs/notes/repo-split-design.md makes hardening cl-cc/vm's public
+;;;; §5-2 of docs/notes/repo-split-design.org makes hardening cl-cc/vm's public
 ;;;; contract the precondition for extracting optimize and native codegen: an
 ;;;; external repository cannot reach an internal symbol, so every
 ;;;; `cl-cc/vm::foo` in a consumer is a place the extraction would break.

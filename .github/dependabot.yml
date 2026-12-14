@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # SUPPLY_CHAIN.md: Dependabot covers GitHub Actions (and Cargo, where that
+  # SUPPLY_CHAIN.org: Dependabot covers GitHub Actions (and Cargo, where that
   # applies). Nix inputs are NOT listed here — flake-update.yml owns flake.lock.
   #
   # Every `uses:` in this repository is pinned to a 40-character commit SHA, so

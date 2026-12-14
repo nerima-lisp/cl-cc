@@ -11,9 +11,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.7.4";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs.orgsite.follows = "orgsite";
+    };
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Every sibling is pinned to an immutable ref — a release tag where one
@@ -29,7 +34,7 @@
     # them as flakes would drag in their transitive inputs (paredit-cli and so
     # on) to obtain nothing but their source.
     #
-    # PACKAGE_STANDARD.md requires `inputs.nixpkgs.follows` on every input. A
+    # PACKAGE_STANDARD.org requires `inputs.nixpkgs.follows` on every input. A
     # `flake = false` input HAS no inputs, and Nix rejects an override for one,
     # so the attribute is omitted here. The rule exists to stop each input from
     # locking its own nixpkgs and inflating flake.lock; taking source trees
@@ -214,7 +219,7 @@
       # and would fail evaluating the darwin derivations.
       # Only what is verified, and CI verifies exactly one platform:
       # x86_64-linux. aarch64-darwin was dropped in the 2026-08-01 revision of
-      # PACKAGE_STANDARD.md -- its only gate was the maintainer remembering to
+      # PACKAGE_STANDARD.org -- its only gate was the maintainer remembering to
       # run `nix flake check` locally, and a gate nobody can observe being
       # skipped is not a gate.
       #
@@ -964,29 +969,16 @@
               ;
           };
 
-          # Rendered documentation site (Material for MkDocs). Builds fully
-          # offline: Material bundles its assets, so the Nix sandbox needs no
-          # network. --strict promotes a broken link or a page missing from the
-          # nav into a build failure.
-          docs = pkgs.stdenvNoCC.mkDerivation {
+          # Rendered documentation site. `orgsite build` turns a broken link, a
+          # page missing from the nav, or an unsupported Org construct into a
+          # build failure.
+          docs = inputs.cl-nix-forge.lib.${system}.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = inputs.orgsite.packages.${system}.default;
             pname = "cl-cc-docs";
             inherit version;
-            src = lib.fileset.toSource {
-              root = ./docs;
-              fileset = lib.fileset.unions [
-                ./docs/mkdocs.yml
-                ./docs/src
-              ];
-            };
-            nativeBuildInputs = [ pkgs.python3Packages.mkdocs-material ];
-            buildPhase = ''
-              runHook preBuild
-              mkdocs build --strict --config-file mkdocs.yml --site-dir "$out"
-              runHook postBuild
-            '';
-            dontInstall = true;
             meta = {
-              description = "Rendered MkDocs (Material) documentation for cl-cc";
+              description = "Documentation for cl-cc";
               homepage = "https://github.com/nerima-lisp/cl-cc";
               license = lib.licenses.mit;
             };
@@ -1059,7 +1051,7 @@
           # which is what makes the formatter a gate rather than a suggestion.
           formatting = treefmtEval.${system}.config.build.check self;
 
-          # `packages.docs` runs `mkdocs build --strict`, so a broken link or a
+          # `packages.docs` runs `orgsite build`, so a broken link or a
           # page missing from the nav fails right here. Without this the docs are
           # only ever built by docs.yml, which runs after the merge to main —
           # a break would surface as a failed deploy rather than a failed pull

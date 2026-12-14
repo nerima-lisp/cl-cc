@@ -8,7 +8,7 @@
 ;;;;   "cl-cc/test/e2e":  self-hosting end-to-end regression tests
 ;;;;
 ;;;; The test systems live in THIS file rather than a separate cl-cc-test.asd.
-;;;; That is not merely the org convention (PACKAGE_STANDARD.md, "exactly one
+;;;; That is not merely the org convention (PACKAGE_STANDARD.org, "exactly one
 ;;;; <pkg>.asd at the root"): ASDF resolves a slash-qualified secondary system
 ;;;; such as "cl-cc/test" by loading the .asd named after its PRIMARY system,
 ;;;; i.e. cl-cc.asd. Defining it anywhere else would make
@@ -23,7 +23,7 @@
 ;;;; `load`, an editor evaluating the buffer, flake.nix parsing :version -- the
 ;;;; file is read in whatever package happens to be current, and an unqualified
 ;;;; `defsystem` then fails to read at all. Saying it makes the file
-;;;; self-contained. See PACKAGE_STANDARD.md "asd の書き方".
+;;;; self-contained. See PACKAGE_STANDARD.org "asd の書き方".
 (in-package #:asdf-user)
 
 (eval-when (:load-toplevel :execute)

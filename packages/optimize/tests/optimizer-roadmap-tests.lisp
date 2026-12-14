@@ -1,5 +1,5 @@
 ;;;; tests/unit/optimize/optimizer-roadmap-tests.lisp
-;;;; Unit tests for optimizer-pipeline-roadmap.lisp — optimize-passes.md evidence
+;;;; Unit tests for optimizer-pipeline-roadmap.lisp — optimize-passes.org evidence
 ;;;;
 ;;;; Covers: optimize-roadmap doc parsing helpers, FR-id coverage,
 ;;;;   status-aware summaries, completed-heading checks, related-path checks,
@@ -11,10 +11,18 @@
 
 ;;; ─── Optimize roadmap evidence and helper contracts ───────────────────────
 
+(defun %doc-org-heading-p (line min-level)
+  "Return T when LINE is an Org heading with at least MIN-LEVEL stars.
+The roadmap documents carry their title in #+TITLE:, so an Org heading with N
+stars is a Markdown heading of level N+1."
+  (let ((stars (or (position #\* line :test #'char/=) (length line))))
+    (and (>= stars min-level)
+         (< stars (length line))
+         (char= (char line stars) #\Space))))
+
 (defun %optimizer-doc-fr-id-from-line (line)
   "Extract an FR id from an optimize roadmap heading line."
-  (let ((fr-pos (and (>= (length line) 4)
-                     (string= "####" (subseq line 0 4))
+  (let ((fr-pos (and (%doc-org-heading-p line 3)
                      (search "FR-" line))))
     (when fr-pos
       (let ((end (+ fr-pos 3)))
@@ -25,11 +33,11 @@
           (subseq line fr-pos end))))))
 
 (defun %optimizer-doc-fr-ids ()
-  "Return the ordered FR headings from docs/notes/optimize-passes.md."
+  "Return the ordered FR headings from docs/notes/optimize-passes.org."
   (let ((ids nil))
     (dolist (line (uiop:split-string
                    (uiop:read-file-string
-                    (merge-pathnames #P"docs/notes/optimize-passes.md" (uiop:getcwd)))
+                    (merge-pathnames #P"docs/notes/optimize-passes.org" (uiop:getcwd)))
                    :separator '(#\Newline))
              (nreverse ids))
       (let ((feature-id (%optimizer-doc-fr-id-from-line line)))
@@ -43,19 +51,17 @@
 
 (defun %doc-completed-heading-contradictions (pathname needles &key reset-on-section-boundary)
   "Return ✅ FR headings in the document at PATHNAME whose body still contains one of NEEDLES.
-When RESET-ON-SECTION-BOUNDARY is non-nil, any ### line that is not an #### FR heading
-resets the current block (used by the backend doc which has ### section separators)."
+When RESET-ON-SECTION-BOUNDARY is non-nil, any second-level Org heading line that is not an
+FR heading resets the current block (used by the backend doc which has ### section separators)."
   (let ((contradictions nil)
         (current-heading nil)
         (current-lines nil))
     (labels ((fr-heading-line-p (line)
-               (and (>= (length line) 7)
-                    (string= "####" (subseq line 0 4))
+               (and (%doc-org-heading-p line 3)
                     (search "FR-" line)))
              (section-boundary-p (line)
                (and reset-on-section-boundary
-                    (>= (length line) 3)
-                    (string= "###" (subseq line 0 3))))
+                    (%doc-org-heading-p line 2)))
              (completed-heading-p (line)
                (search "✅" line))
              (block-text ()
@@ -86,9 +92,9 @@ resets the current block (used by the backend doc which has ### section separato
 
 (defun %optimizer-doc-content ()
   "Return the current optimize roadmap document text."
-  (%doc-content #P"docs/notes/optimize-passes.md"))
+  (%doc-content #P"docs/notes/optimize-passes.org"))
 
-(defun %optimizer-doc-completed-heading-contradictions () "Return completed optimize roadmap headings whose body still says implementation is absent." (%doc-completed-heading-contradictions #P"docs/notes/optimize-passes.md" (list "未実装" "未統合" "欠落" "未接続" "未対応" "未定義" "不可能" "実装なし")))
+(defun %optimizer-doc-completed-heading-contradictions () "Return completed optimize roadmap headings whose body still says implementation is absent." (%doc-completed-heading-contradictions #P"docs/notes/optimize-passes.org" (list "未実装" "未統合" "欠落" "未接続" "未対応" "未定義" "不可能" "実装なし")))
 
 (defun %optimizer-doc-fr-ids-from-line (line)
   "Return all FR ids mentioned in LINE."
@@ -108,10 +114,10 @@ resets the current block (used by the backend doc which has ### section separato
 (defun %optimizer-doc-path-token-p (token)
   "Return T when TOKEN is a repository-relative doc/code path.
 
-Only `packages/` and `docs/` prefixes count, and that is what keeps this check
+Only =packages/= and =docs/= prefixes count, and that is what keeps this check
 sound: it verifies the paths this checkout can be asked about. Code that has
 moved to a standalone repository -- ast and type so far -- is written as the
-repository name plus a path relative to it, so neither backtick token looks like
+repository name plus a path relative to it, so neither verbatim token looks like
 a checkout path. PROBE-FILE could not answer for those anyway: they reach the
 build as a Nix store path, not a sibling directory."
   (or (and (>= (length token) 9)
@@ -119,19 +125,21 @@ build as a Nix store path, not a sibling directory."
       (and (>= (length token) 5)
            (string= "docs/" token :end2 5))))
 
-(defun %optimizer-doc-backtick-paths (line)
-  "Return repository paths enclosed in backticks on LINE."
+(defun %optimizer-doc-verbatim-paths (line)
+  "Return repository paths written as =path= verbatim text on LINE.
+A candidate that is not a path advances only one character, so an `=' inside
+ordinary prose cannot hide the verbatim token that follows it."
   (let ((paths nil)
-        (start 0)
-        (tick (code-char 96)))
-    (loop for open = (position tick line :start start)
+        (start 0))
+    (loop for open = (position #\= line :start start)
           while open
-          for close = (position tick line :start (1+ open))
+          for close = (position #\= line :start (1+ open))
           while close
           do (let ((token (subseq line (1+ open) close)))
-               (when (%optimizer-doc-path-token-p token)
-                 (push token paths))
-               (setf start (1+ close))))
+               (cond ((%optimizer-doc-path-token-p token)
+                      (push token paths)
+                      (setf start (1+ close)))
+                     (t (setf start (1+ open))))))
     (nreverse paths)))
 
 (defun %optimizer-doc-related-implementation-missing-paths ()
@@ -141,7 +149,7 @@ build as a Nix store path, not a sibling directory."
                                          :separator (list #\Newline))
           for line-no from 1
           when (search "関連実装" line)
-            do (dolist (path (%optimizer-doc-backtick-paths line))
+            do (dolist (path (%optimizer-doc-verbatim-paths line))
                  (unless (probe-file (merge-pathnames path (uiop:getcwd)))
                    (push (format nil "~D:~A" line-no path) missing))))
     (nreverse missing)))

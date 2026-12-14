@@ -8,7 +8,7 @@ name: Bench
 # benchmark-baseline/. That directory has never existed in this repository, so
 # every comparison was skipped and the gate reported "No regressions detected"
 # unconditionally — it measured nothing while looking like it measured
-# everything. See PERFORMANCE_STANDARD.md, "回帰の判定基準": wall-clock time is
+# everything. See PERFORMANCE_STANDARD.org, "回帰の判定基準": wall-clock time is
 # not a CI pass/fail signal, because GitHub's shared runners vary in CPU
 # generation and neighbour load between runs, and there is no self-hosted
 # runner on which a baseline and a measurement could share a machine.

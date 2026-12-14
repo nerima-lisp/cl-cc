@@ -1347,7 +1347,7 @@ let
           ../nix
           # docs/ is a test INPUT here, not documentation dressing:
           # CL-CC-DOCUMENTATION-SUITE parses the FR specification documents and
-          # asserts that every backtick-quoted repository path inside them still
+          # asserts that every =verbatim= repository path inside them still
           # resolves.
           ../docs
           ../run-tests.lisp

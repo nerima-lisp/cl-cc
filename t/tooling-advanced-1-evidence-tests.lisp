@@ -1,12 +1,12 @@
 ;;;; tests/tooling-advanced-1-evidence-tests.lisp
-;;;; Evidence registry for tooling-advanced-1.md (136 FRs across 22 phases).
+;;;; Evidence registry for tooling-advanced-1.org (136 FRs across 22 phases).
 ;;;; Verifies FR coverage and evidence file existence.
 
 (in-package :cl-cc/test)
 
 ;;; ─── FR table ──────────────────────────────────────────────────────────────────
 ;; Each entry: (fr-id (target-files) difficulty)
-;; Target files are as specified in tooling-advanced-1.md.
+;; Target files are as specified in tooling-advanced-1.org.
 
 (defparameter *tooling-advanced-1-fr-table*
   '(
@@ -195,7 +195,7 @@
     ("FR-545" ("packages/compile/src/codegen.lisp" "packages/binary/src/")                         :easy)
     ("FR-546" ("packages/compile/src/regalloc.lisp" "packages/optimize/src/optimizer.lisp")        :hard)))
 
-;; ─── Extracted FR ID lists (from docs/notes/tooling-advanced-1.md) ──────────────────────
+;; ─── Extracted FR ID lists (from docs/notes/tooling-advanced-1.org) ──────────────────────
 
 (defparameter *tooling-advanced-1-all-fr-ids*
   ;; Phase 79

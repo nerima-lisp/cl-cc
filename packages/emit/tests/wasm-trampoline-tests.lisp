@@ -230,7 +230,7 @@
                           (string= expected-prefix result :end2 (length expected-prefix)))) :to-be-truthy))))
 
 (it-sequential "wasm-const-value-to-wat-string-produces-utf8-array"
-  ;; WASM GC string support (docs/wasm.md FRs) lowers Lisp strings to a
+  ;; WASM GC string support (docs/notes/wasm.org FRs) lowers Lisp strings to a
   ;; string.new_utf8_array constructor; strings are no longer "unsupported".
   (let ((wat (cl-cc/codegen::%wasm-const-value-to-wat "unsupported")))
     (expect (search "string.new_utf8_array" wat) :to-be-truthy)))

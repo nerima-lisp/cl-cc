@@ -1,6 +1,6 @@
 ;;;; tests/unit/optimize/optimizer-roadmap-backend-tests.lisp
 ;;;; Unit tests for optimizer-pipeline-roadmap.lisp — runtime/support helpers
-;;;; and docs/notes/optimize-backend.md evidence
+;;;; and docs/notes/optimize-backend.org evidence
 ;;;;
 ;;;; Covers: IC, lattice, profile, deopt, shape, and tiering helpers;
 ;;;;   optimize-backend-roadmap doc parsing and evidence coverage.
@@ -206,9 +206,9 @@
 
 (defun %optimize-backend-doc-content ()
   "Return the current optimize-backend roadmap document text."
-  (%doc-content #P"docs/notes/optimize-backend.md"))
+  (%doc-content #P"docs/notes/optimize-backend.org"))
 
-(defun %optimize-backend-doc-completed-heading-contradictions () "Return completed headings whose own section explicitly says implementation is absent." (%doc-completed-heading-contradictions #P"docs/notes/optimize-backend.md" (list "未実装" "未着手" "未完成" "未統合" "未接続" "欠落" "未定義" "不可能" "回転命令なし" "検出なし" "エミッションなし" "分岐なし" "分解なし" "ガードなし" "ABI 固定" "全 caller-saved") :reset-on-section-boundary t))
+(defun %optimize-backend-doc-completed-heading-contradictions () "Return completed headings whose own section explicitly says implementation is absent." (%doc-completed-heading-contradictions #P"docs/notes/optimize-backend.org" (list "未実装" "未着手" "未完成" "未統合" "未接続" "欠落" "未定義" "不可能" "回転命令なし" "検出なし" "エミッションなし" "分岐なし" "分解なし" "ガードなし" "ABI 固定" "全 caller-saved") :reset-on-section-boundary t))
 
 (defun %optimize-backend-evidence-status-for-feature (feature)
   "Return expected evidence status for optimize-backend FEATURE."
@@ -250,7 +250,7 @@
 (it-sequential "optimize-backend-roadmap-completed-headings-avoid-incomplete-language"
   (expect (%optimize-backend-doc-completed-heading-contradictions) :to-be-null))
 
-(it-sequential "optimize-backend-roadmap-evidence-covers-doc-fr-list" (let* ((features (cl-cc/optimize:optimize-backend-roadmap-doc-features)) (ids (mapcar #'cl-cc/optimize::opt-roadmap-feature-id features)) (table (cl-cc/optimize:optimize-backend-roadmap-register-doc-evidence))) (expect (= 232 (length ids)) :to-be-truthy) (expect (= (length ids) (hash-table-count table)) :to-be-truthy) (dolist (feature features) (let* ((feature-id (cl-cc/optimize::opt-roadmap-feature-id feature)) (doc-status (cl-cc/optimize::opt-roadmap-feature-status feature)) (evidence (cl-cc/optimize:lookup-opt-backend-roadmap-evidence feature-id))) (expect (search ":" feature-id) :to-be-falsy) (expect (member doc-status (quote (:implemented :partial :planned :unknown))) :to-be-truthy) (expect evidence :to-be-truthy) (expect (cl-cc/optimize:opt-roadmap-evidence-feature-id evidence) :to-equal feature-id) (expect (cl-cc/optimize:opt-roadmap-evidence-status evidence) :to-be (%optimize-backend-evidence-status-for-feature feature)) (expect (member "docs/notes/optimize-backend.md" (cl-cc/optimize:opt-roadmap-evidence-modules evidence) :test #'string=) :to-be-truthy) (%optimize-backend-assert-evidence-contains evidence nil nil nil)))))
+(it-sequential "optimize-backend-roadmap-evidence-covers-doc-fr-list" (let* ((features (cl-cc/optimize:optimize-backend-roadmap-doc-features)) (ids (mapcar #'cl-cc/optimize::opt-roadmap-feature-id features)) (table (cl-cc/optimize:optimize-backend-roadmap-register-doc-evidence))) (expect (= 232 (length ids)) :to-be-truthy) (expect (= (length ids) (hash-table-count table)) :to-be-truthy) (dolist (feature features) (let* ((feature-id (cl-cc/optimize::opt-roadmap-feature-id feature)) (doc-status (cl-cc/optimize::opt-roadmap-feature-status feature)) (evidence (cl-cc/optimize:lookup-opt-backend-roadmap-evidence feature-id))) (expect (search ":" feature-id) :to-be-falsy) (expect (member doc-status (quote (:implemented :partial :planned :unknown))) :to-be-truthy) (expect evidence :to-be-truthy) (expect (cl-cc/optimize:opt-roadmap-evidence-feature-id evidence) :to-equal feature-id) (expect (cl-cc/optimize:opt-roadmap-evidence-status evidence) :to-be (%optimize-backend-evidence-status-for-feature feature)) (expect (member "docs/notes/optimize-backend.org" (cl-cc/optimize:opt-roadmap-evidence-modules evidence) :test #'string=) :to-be-truthy) (%optimize-backend-assert-evidence-contains evidence nil nil nil)))))
 
 (it-sequential "optimize-backend-roadmap-status-summary-counts-headings"
   (let* ((summary (cl-cc/optimize:optimize-backend-roadmap-status-summary))
