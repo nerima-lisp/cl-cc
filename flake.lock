@@ -207,17 +207,17 @@
     "cl-cc-optimize": {
       "flake": false,
       "locked": {
-        "lastModified": 1792857046,
-        "narHash": "sha256-bpNN7TnkJiYU0S5aEpzSmRnvuNf7JwGsEffmYqyivJw=",
+        "lastModified": 1797293227,
+        "narHash": "sha256-HD77EZropgEOUoYLls4Eju7PxQ3sb/NfFruuip5j/iQ=",
         "owner": "nerima-lisp",
         "repo": "cl-cc-optimize",
-        "rev": "87c44f3a5ae7075ca1f087e7c9339f70a07bd05a",
+        "rev": "ad586c1b870e5e04c4f058d3ed4587a6e5e1f96a",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
         "repo": "cl-cc-optimize",
-        "rev": "87c44f3a5ae7075ca1f087e7c9339f70a07bd05a",
+        "rev": "ad586c1b870e5e04c4f058d3ed4587a6e5e1f96a",
         "type": "github"
       }
     },
