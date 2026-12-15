@@ -152,7 +152,7 @@
       flake = false;
     };
     cl-cc-optimize = {
-      url = "github:nerima-lisp/cl-cc-optimize/ad586c1b870e5e04c4f058d3ed4587a6e5e1f96a";
+      url = "github:nerima-lisp/cl-cc-optimize/ba0ef2ead5dc1cae040c1aa1bbc642146087cfeb";
       flake = false;
     };
     cl-cc-codegen-native = {
