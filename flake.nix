@@ -41,7 +41,7 @@
     # achieves that outcome more completely, since no second nixpkgs enters the
     # lock at all. treefmt-nix and cl-nix-forge, the real flake inputs, carry `follows`.
     cl-prolog-kit = {
-      url = "github:nerima-lisp/cl-prolog-kit/v1.5.0";
+      url = "github:nerima-lisp/cl-prolog-kit/v1.7.0";
       flake = false;
     };
     cl-weave = {
@@ -73,7 +73,7 @@
       flake = false;
     };
     cl-cli = {
-      url = "github:nerima-lisp/cl-cli/v1.0.1";
+      url = "github:nerima-lisp/cl-cli/v1.5.0";
       flake = false;
     };
     cl-tty-kit = {
@@ -212,23 +212,9 @@
       ...
     }:
     let
-      # x86_64-linux is verified by CI; aarch64-darwin is verified by the
-      # development machine on every local `nix flake check`. aarch64-linux and
-      # x86_64-darwin are not declared because nothing runs them (ADR-0078).
-      # `ci.yml` deliberately omits --all-systems: the runner is x86_64-linux
-      # and would fail evaluating the darwin derivations.
-      # Only what is verified, and CI verifies exactly one platform:
-      # x86_64-linux. aarch64-darwin was dropped in the 2026-08-01 revision of
-      # PACKAGE_STANDARD.org -- its only gate was the maintainer remembering to
-      # run `nix flake check` locally, and a gate nobody can observe being
-      # skipped is not a gate.
-      #
-      # Consequence, accepted deliberately: every per-system output --
-      # packages, checks, apps AND devShells -- is generated from this one
-      # list, so `nix develop` and `nix build` do not work on macOS.
-      # Development happens on Linux.
       systems = [
         "x86_64-linux"
+        "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
@@ -387,7 +373,7 @@
             version = siblingVersion "cl-cli";
             src = inputs.cl-cli;
             systems = [ "cl-cli" ];
-            lispLibs = [ clPrologKit ];
+            lispLibs = [ clHostKit ];
           };
           clTtyKit = sbcl.buildASDFSystem {
             pname = "cl-tty-kit";
@@ -894,7 +880,7 @@
                 runHook preBuild
                 export HOME="$TMPDIR/home"
                 export XDG_CACHE_HOME="$TMPDIR/cache"
-                export PCRE2_LIBRARY="${pkgs.pcre2.out}/lib/libpcre2-8.so.0"
+                export PCRE2_LIBRARY="${pkgs.pcre2.out}/lib/libpcre2-8.${if pkgs.stdenv.hostPlatform.isDarwin then "dylib" else "so.0"}"
                 mkdir -p "$HOME" "$XDG_CACHE_HOME" "$TMPDIR/source"
                 cp -R "$src"/. "$TMPDIR/source/"
                 chmod -R u+w "$TMPDIR/source"
@@ -1073,18 +1059,6 @@
           # exercised explicitly; building its FASLs alone does not run tests.
           cl-cc-jit-tests = perSystem.${system}.jitTests;
 
-          parity-x86-64 =
-            with nixpkgs.legacyPackages.${system};
-            runCommand "parity-x86-64"
-              {
-                nativeBuildInputs = [ python3 ] ++ perSystem.${system}.devShells.default.nativeBuildInputs;
-              }
-              ''
-                export PARITY_OUTPUT="$TMPDIR/parity-matrix.tsv"
-                bash ${self}/t/parity/run-parity.sh x86-64
-                cp "$PARITY_OUTPUT" "$out"
-              '';
-
           parity-wasm =
             with nixpkgs.legacyPackages.${system};
             runCommand "parity-wasm"
@@ -1098,6 +1072,20 @@
               ''
                 export PARITY_OUTPUT="$TMPDIR/parity-matrix.tsv"
                 bash ${self}/t/parity/run-parity.sh wasm
+                cp "$PARITY_OUTPUT" "$out"
+              '';
+
+        }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          parity-x86-64 =
+            with nixpkgs.legacyPackages.${system};
+            runCommand "parity-x86-64"
+              {
+                nativeBuildInputs = [ python3 ] ++ perSystem.${system}.devShells.default.nativeBuildInputs;
+              }
+              ''
+                export PARITY_OUTPUT="$TMPDIR/parity-matrix.tsv"
+                bash ${self}/t/parity/run-parity.sh x86-64
                 cp "$PARITY_OUTPUT" "$out"
               '';
 
@@ -1133,6 +1121,8 @@
                 cp "$PARITY_OUTPUT" "$out"
               '';
 
+        }
+        // {
           toolkit-pin-consistency = perSystem.${system}.toolkitPinConsistency;
           lisplibs-consistency = perSystem.${system}.lisplibsConsistency;
           orphan-tests = inputs.cl-nix-forge.lib.${system}.mkOrphanTestCheck {

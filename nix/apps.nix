@@ -105,6 +105,7 @@ let
         shell_timeout=$((CLCC_SUITE_TIMEOUT + ${toString extraTimeoutSeconds}))
         ${pkgs.coreutils}/bin/timeout --kill-after=30 "$shell_timeout" ${rlwrapPrefix}${sbclBin} ${sbclFlags} ${lib.concatStringsSep " " extraSbclFlags} \
           --non-interactive \
+          ${lib.optionalString (enableDispatchSemFix && pkgs.stdenv.isDarwin && dispatchSemFix != null) "--eval '(require :sb-posix)' --eval '(sb-posix:unsetenv \"DYLD_INSERT_LIBRARIES\")'"} \
           ${joinEvals lispPreLoadEvalForms} \
           ${lib.removeSuffix "\n" sbclBootstrap} \
           ${disableTranslationsFlag} \
