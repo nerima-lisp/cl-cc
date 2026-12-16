@@ -152,11 +152,11 @@
       flake = false;
     };
     cl-cc-optimize = {
-      url = "github:nerima-lisp/cl-cc-optimize/ba0ef2ead5dc1cae040c1aa1bbc642146087cfeb";
+      url = "github:nerima-lisp/cl-cc-optimize/39026f5a39e107757df059692ab7cc51d8ee85d0";
       flake = false;
     };
     cl-cc-codegen-native = {
-      url = "github:nerima-lisp/cl-cc-codegen-native/3bc0966c82cbd11d83899d1661ea428dc7bb5ee1";
+      url = "github:nerima-lisp/cl-cc-codegen-native/faaecccd8b8791289f11580321409308d52bc84e";
       flake = false;
     };
     cl-cc-parse = {
@@ -880,7 +880,9 @@
                 runHook preBuild
                 export HOME="$TMPDIR/home"
                 export XDG_CACHE_HOME="$TMPDIR/cache"
-                export PCRE2_LIBRARY="${pkgs.pcre2.out}/lib/libpcre2-8.${if pkgs.stdenv.hostPlatform.isDarwin then "dylib" else "so.0"}"
+                export PCRE2_LIBRARY="${pkgs.pcre2.out}/lib/libpcre2-8.${
+                  if pkgs.stdenv.hostPlatform.isDarwin then "dylib" else "so.0"
+                }"
                 mkdir -p "$HOME" "$XDG_CACHE_HOME" "$TMPDIR/source"
                 cp -R "$src"/. "$TMPDIR/source/"
                 chmod -R u+w "$TMPDIR/source"
