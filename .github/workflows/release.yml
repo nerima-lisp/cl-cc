@@ -68,6 +68,6 @@ jobs:
       # tag. Re-resolve before bumping, and do not copy a SHA you have not
       # resolved yourself:
       #   gh api repos/softprops/action-gh-release/git/ref/tags/v2 --jq .object.sha
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           draft: true
